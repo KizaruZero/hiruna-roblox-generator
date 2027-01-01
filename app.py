@@ -6,6 +6,7 @@ from tkinter import ttk, messagebox, filedialog
 from browsers import (CHOICES, URLS, Settings, detect_browsers, default_settings,
                       load_settings, save_settings, launch_browser, executable, create_logger, log_event)
 from workflow import Workflow, STEPS, load, save
+from prep_dialog import RegistrationPrepDialog
 
 DETAILS = {
     "registered": (
@@ -124,6 +125,9 @@ class App:
                 f"Periksa pilihan dan instalasi browser. Tidak ada fallback atau percobaan ulang otomatis.\nAlamat resmi: {URLS[step]}",
             )
 
+    def prepare_registration(self):
+        RegistrationPrepDialog(self.root, lambda: self.open_url("registered"))
+
     def render(self):
         for child in self.frame.winfo_children():
             child.destroy()
@@ -163,6 +167,8 @@ class App:
             buttons.pack(fill="x")
             enabled = "normal" if self.workflow.available(step) else "disabled"
             ttk.Button(buttons, text=button, state=enabled, command=lambda s=step:self.open_url(s)).pack(side="left")
+            if step == "registered":
+                ttk.Button(panel, text="Siapkan username & password", command=self.prepare_registration).pack(anchor="w", pady=(7, 0))
             ttk.Button(buttons, text="Catat berhasil", state=enabled, command=lambda s=step:self.record(s,"passed")).pack(side="left", padx=5)
             ttk.Button(buttons, text="Catat terblokir", state=enabled, command=lambda s=step:self.record(s,"blocked")).pack(side="left")
         footer = ttk.Frame(self.frame)

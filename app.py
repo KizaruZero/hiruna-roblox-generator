@@ -1,0 +1,128 @@
+"""Guided acceptance test for a single account using the official Roblox website."""
+import os
+from pathlib import Path
+import tkinter as tk
+from tkinter import ttk, messagebox
+import webbrowser
+from workflow import Workflow, STEPS, load, save
+
+URLS = {
+    "registered": "https://www.roblox.com/",
+    "relogin": "https://www.roblox.com/login",
+    "played": "https://www.roblox.com/discover",
+}
+DETAILS = {
+    "registered": (
+        "01  Registrasi",
+        "Buka Roblox, isi informasi diri yang benar dan selesaikan verifikasi jika diminta. "
+        "Tandai berhasil hanya setelah Roblox menampilkan akun yang baru terdaftar.",
+        "Buka situs Roblox",
+    ),
+    "relogin": (
+        "02  Login ulang",
+        "Keluar dari akun melalui Roblox, lalu login kembali secara manual. "
+        "Pastikan akun yang sama berhasil dibuka. Simpan password melalui pengelola password browser.",
+        "Buka login resmi",
+    ),
+    "played": (
+        "03  Uji bermain",
+        "Pilih experience yang bisa diakses dan tekan Play sendiri. "
+        "Tandai berhasil setelah Roblox Player benar-benar masuk dan permainan dapat dimainkan.",
+        "Buka Discover",
+    ),
+}
+LABELS = {"pending": "Belum diuji", "passed": "Berhasil (manual)", "blocked": "Terblokir"}
+BASE = Path(os.getenv("LOCALAPPDATA") or Path.home() / ".local" / "share") / "RobloxAccountPoC"
+STATE = BASE / "result.json"
+
+
+class App:
+    def __init__(self, root):
+        self.root = root
+        root.title("Hiruna | Roblox Account PoC")
+        root.geometry("760x640")
+        root.minsize(640, 590)
+        root.configure(bg="#111827")
+        try:
+            self.workflow = load(STATE)
+        except (ValueError, OSError, AttributeError) as exc:
+            messagebox.showerror("Data tidak bisa dibaca", f"File status tidak ditimpa. Periksa {STATE}.\n{type(exc).__name__}")
+            root.destroy()
+            return
+        self.frame = tk.Frame(root, bg="#111827", padx=24, pady=20)
+        self.frame.pack(fill="both", expand=True)
+        self.render()
+
+    def open_url(self, step):
+        try:
+            if not webbrowser.open(URLS[step], new=2):
+                raise RuntimeError("Browser tidak tersedia")
+        except Exception:
+            messagebox.showwarning("Buka manual", f"Buka alamat resmi ini di browser:\n{URLS[step]}")
+
+    def render(self):
+        for child in self.frame.winfo_children():
+            child.destroy()
+        def label(parent, text, size=11, color="#cbd5e1", **kwargs):
+            return tk.Label(parent, text=text, bg=parent["bg"], fg=color,
+                            font=("Segoe UI", size), justify="left", anchor="w", **kwargs)
+        label(self.frame, "Hiruna | Account PoC", 23, "#f8fafc").pack(fill="x")
+        count = sum(self.workflow.get(s).status == "passed" for s in STEPS)
+        label(self.frame, f"Uji satu akun milik sendiri  •  {count}/3 checkpoint", 11).pack(fill="x", pady=(4, 12))
+        ttk.Progressbar(self.frame, maximum=3, value=count).pack(fill="x", pady=(0, 12))
+        for step in STEPS:
+            title, details, button = DETAILS[step]
+            panel = tk.Frame(self.frame, bg="#1f2937", padx=13, pady=10)
+            panel.pack(fill="x", pady=5)
+            status = self.workflow.get(step).status
+            label(panel, title, 14, "#f8fafc").pack(fill="x")
+            label(panel, LABELS[status], 10, {"pending":"#94a3b8","passed":"#86efac","blocked":"#fbbf24"}[status]).pack(fill="x")
+            label(panel, details, 10, wraplength=590).pack(fill="x", pady=(3, 7))
+            buttons = ttk.Frame(panel)
+            buttons.pack(fill="x")
+            enabled = "normal" if self.workflow.available(step) else "disabled"
+            ttk.Button(buttons, text=button, state=enabled, command=lambda s=step:self.open_url(s)).pack(side="left")
+            ttk.Button(buttons, text="Catat berhasil", state=enabled, command=lambda s=step:self.record(s,"passed")).pack(side="left", padx=5)
+            ttk.Button(buttons, text="Catat terblokir", state=enabled, command=lambda s=step:self.record(s,"blocked")).pack(side="left")
+        footer = ttk.Frame(self.frame)
+        footer.pack(fill="x", pady=(12, 0))
+        ttk.Button(footer, text="Buka folder hasil", command=self.open_folder).pack(side="left")
+        ttk.Button(footer, text="Reset hasil uji", command=self.reset).pack(side="right")
+        label(self.frame, "Laporan berdasarkan konfirmasi pengguna; bukan validasi API atau cookie.", 10).pack(fill="x", pady=(7, 0))
+        if self.workflow.complete:
+            label(self.frame, "PASS — tiga checkpoint dikonfirmasi pengguna.", 11, "#86efac").pack(fill="x")
+
+    def record(self, step, status):
+        if not messagebox.askyesno("Konfirmasi", "Catat hasil yang benar-benar Anda amati? Checkpoint setelah tahap ini akan direset."):
+            return
+        previous = Workflow.from_dict(self.workflow.to_dict())
+        try:
+            self.workflow.record(step, status)
+            save(self.workflow, STATE)
+        except (ValueError, OSError) as exc:
+            self.workflow = previous
+            messagebox.showerror("Gagal menyimpan", str(exc))
+        self.render()
+
+    def reset(self):
+        if messagebox.askyesno("Reset", "Hapus semua status checkpoint lokal? Akun Roblox tidak berubah."):
+            try:
+                state = Workflow.new()
+                save(state, STATE)
+                self.workflow = state
+                self.render()
+            except OSError as exc:
+                messagebox.showerror("Gagal menyimpan", str(exc))
+
+    def open_folder(self):
+        BASE.mkdir(parents=True, exist_ok=True)
+        if os.name == "nt":
+            os.startfile(BASE)
+        else:
+            messagebox.showinfo("Folder hasil", str(BASE))
+
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    App(root)
+    root.mainloop()

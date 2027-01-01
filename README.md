@@ -10,7 +10,7 @@ A local, single-account guided acceptance test to establish whether a legitimate
 4. Follow the three checkpoints in order. Register manually, provide truthful details, complete any platform-requested security checks yourself, log out and sign in again, then enter an experience via the official Roblox Player.
 5. Only mark a checkpoint as passed after actually observing success. If blocked, record that outcome rather than retrying repeatedly.
 
-No dependencies beyond Python's standard library. The app opens official Roblox pages in the explicitly selected browser using its normal profile. It never reads or collects credentials, cookies, or browser data; it does not submit registration/login forms, automate in-game activity, run multiple accounts, or generate account inventories. Save passwords with your browser/OS password manager.
+No dependencies beyond Python's standard library. The app opens official Roblox pages in the explicitly selected browser using its normal profile. It never reads website credentials, cookies, or browser data; it does not submit registration/login forms, automate in-game activity, run multiple accounts, or generate account inventories. Save passwords with your browser/OS password manager.
 
 ## Phase 0.1 — Browser selector and diagnostics
 
@@ -20,6 +20,10 @@ No dependencies beyond Python's standard library. The app opens official Roblox 
 - Missing browsers display an error. There are no automatic fallbacks or retries. The app does not change the Windows default browser.
 - Browser settings: `%LOCALAPPDATA%\RobloxAccountPoC\settings.json`. Diagnostics: `%LOCALAPPDATA%\RobloxAccountPoC\diagnostics.log` (rotating local log). **Buka folder hasil** opens this directory. Only the selected browser, action, checkpoint, timestamp, and outcome are logged. A launch request is not proof that the website opened or that a verification succeeded.
 - Never use diagnostics to infer how to defeat platform verification. Complete checks manually; if blocked, record the observed outcome and stop. Do not share credentials or browser profile data.
+
+## Local registration preparation
+
+Use **Siapkan username & password** in the registration checkpoint to prepare one candidate username and a randomly generated 20-character password. Both fields may be edited locally. You can explicitly copy either field, with a warning before copying the password. The dialog does not access Roblox, inspect webpage fields, or auto-fill or submit any web forms. Enter your accurate birth date and gender directly on Roblox, complete any verification manually, and save your password in your password manager. The candidate username has not been checked for availability. The dialog never writes credentials to disk or diagnostic logs; the operating system's clipboard history may retain copied text.
 
 ## Verification and limitations
 

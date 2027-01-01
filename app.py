@@ -6,6 +6,7 @@ from tkinter import ttk, messagebox, filedialog
 from browsers import (CHOICES, URLS, Settings, detect_browsers, default_settings,
                       load_settings, save_settings, launch_browser, executable, create_logger, log_event)
 from workflow import Workflow, STEPS, load, save
+from classroom_ui import ClassroomWindow
 
 DETAILS = {
     "registered": (
@@ -71,7 +72,15 @@ class App:
         self.window = self.canvas.create_window((0, 0), window=self.frame, anchor="nw")
         self.canvas.bind("<Configure>", lambda e: self.canvas.itemconfigure(self.window, width=e.width))
         self.frame.bind("<Configure>", lambda e: self.canvas.configure(scrollregion=self.canvas.bbox("all")))
+        self.classroom = None
         self.render()
+
+    def open_classroom(self):
+        if self.classroom is not None and self.classroom.winfo_exists():
+            self.classroom.lift()
+            return
+        self.classroom = ClassroomWindow(self.root, BASE / "classroom.json",
+                                         lambda: self.open_url("registered"))
 
     def diagnostic(self, event, step="-", outcome="-"):
         if self.logger:
@@ -131,6 +140,7 @@ class App:
             return tk.Label(parent, text=text, bg=parent["bg"], fg=color,
                             font=("Segoe UI", size), justify="left", anchor="w", **kwargs)
         label(self.frame, "Hiruna | Account PoC", 23, "#f8fafc").pack(fill="x")
+        ttk.Button(self.frame, text="Dashboard kelas — Phase 1", command=self.open_classroom).pack(anchor="w", pady=(6, 2))
         browser_panel = tk.Frame(self.frame, bg="#1f2937", padx=12, pady=9)
         browser_panel.pack(fill="x", pady=(8, 4))
         label(browser_panel, "Browser", 12, "#f8fafc").pack(fill="x")

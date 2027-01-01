@@ -7,3 +7,5 @@ result.json
 settings.json
 .settings-*.tmp
 diagnostics.log*
+classroom.json
+.roster-*.tmp

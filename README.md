@@ -30,3 +30,33 @@ No dependencies beyond Python's standard library. The app opens official Roblox 
 - Actual Windows execution and live account registration, login, and gameplay still require user testing.
 
 This is not a bulk-account generator or an integration with bot-farming services. Roblox's policies prohibit automated account creation at scale, automated CAPTCHA solving, and credential selling. No official bulk account creation API has been validated.
+
+## Phase 1 — Class Registration Assistant (feature branch)
+
+The new **Dashboard kelas — Phase 1** button opens a separate classroom readiness
+manager. The original single-account PoC and browser settings remain unchanged.
+
+1. Start `Run_Windows.bat` using Python 3.10+ with Tkinter.
+2. Open the dashboard, enter a non-identifying class label and participant count
+   (1–500 per class, up to 100 classes), then select **Tambah**.
+3. Select the class and an anonymous participant number. Already registered
+   participants can confirm readiness without new registration.
+4. For a participant who needs an account, **Saran username** offers a single
+   temporary pseudonym; **Salin** copies it. Availability is not checked.
+   **Buka Roblox resmi** opens the official website in the selected browser.
+   The participant/guardian completes the form with accurate data, chooses
+   their own password, and handles any verification manually.
+5. Only after the participant confirms readiness, click **Catat siap**. If
+   blocked, record **Catat terblokir** and stop the attempt; do not retry
+   automatically. **Pilih berikutnya** changes the local selection only.
+6. Progress persists in `%LOCALAPPDATA%\RobloxAccountPoC\classroom.json`.
+   **Export CSV** writes class labels, participant numbers and manually attested
+   status, not account usernames, passwords, or personal data.
+
+No browser automation, autofill injection, signup requests, CAPTCHA handling,
+or account creation at scale is implemented. Platform authorization for such
+integration has not been established. Class size controls participant tracking,
+not the number of accounts created. The tool does not verify account existence.
+No external Python packages are required.
+
+See [Phase 1 guide](docs/PHASE1.md) for the Windows acceptance checklist.

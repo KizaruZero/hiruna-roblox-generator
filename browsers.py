@@ -19,9 +19,7 @@ BROWSERS = {
 }
 CHOICES = (*BROWSERS, "Windows Default", "Custom")
 URLS = {
-    "registered": "https://www.roblox.com/",
-    "relogin": "https://www.roblox.com/login",
-    "played": "https://www.roblox.com/discover",
+
 }
 
 

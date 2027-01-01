@@ -1,4 +1,4 @@
-"""Guided acceptance test for a single account using the official Roblox website."""
+"""Guided acceptance test for a single account."""
 import os
 from pathlib import Path
 import tkinter as tk
@@ -7,24 +7,25 @@ from browsers import (CHOICES, URLS, Settings, detect_browsers, default_settings
                       load_settings, save_settings, launch_browser, executable, create_logger, log_event)
 from workflow import Workflow, STEPS, load, save
 from classroom_ui import ClassroomWindow
+from autofill_ui import AutofillWindow
 
 DETAILS = {
     "registered": (
         "01  Registrasi",
-        "Buka Roblox, isi informasi diri yang benar dan selesaikan verifikasi jika diminta. "
-        "Tandai berhasil hanya setelah Roblox menampilkan akun yang baru terdaftar.",
-        "Buka situs Roblox",
+        "Buka situs, isi informasi yang diperlukan dan selesaikan verifikasi jika diminta. "
+        "Tandai berhasil hanya setelah akun yang baru terdaftar tampil.",
+        "Buka situs",
     ),
     "relogin": (
         "02  Login ulang",
-        "Keluar dari akun melalui Roblox, lalu login kembali secara manual. "
+        "Keluar dari akun, lalu login kembali secara manual. "
         "Pastikan akun yang sama berhasil dibuka. Simpan password melalui pengelola password browser.",
-        "Buka login resmi",
+        "Buka halaman login",
     ),
     "played": (
-        "03  Uji bermain",
-        "Pilih experience yang bisa diakses dan tekan Play sendiri. "
-        "Tandai berhasil setelah Roblox Player benar-benar masuk dan permainan dapat dimainkan.",
+        "03  Uji aktivitas",
+        "Pilih konten yang tersedia dan coba akses secara normal. "
+        "Tandai berhasil setelah sesi berhasil dimulai dan berjalan normal.",
         "Buka Discover",
     ),
 }
@@ -38,7 +39,7 @@ DIAGNOSTICS = BASE / "diagnostics.log"
 class App:
     def __init__(self, root):
         self.root = root
-        root.title("Hiruna | Roblox Account PoC")
+        root.title("Hiruna | Account PoC")
         root.geometry("800x740")
         root.minsize(640, 620)
         root.configure(bg="#111827")
@@ -73,7 +74,18 @@ class App:
         self.canvas.bind("<Configure>", lambda e: self.canvas.itemconfigure(self.window, width=e.width))
         self.frame.bind("<Configure>", lambda e: self.canvas.configure(scrollregion=self.canvas.bbox("all")))
         self.classroom = None
+        self.autofill_win = None
         self.render()
+
+    def open_autofill(self):
+        if self.autofill_win is not None and self.autofill_win.winfo_exists():
+            self.autofill_win.lift()
+            return
+        self.autofill_win = AutofillWindow(
+            self.root,
+            BASE / "autofill_config.json",
+            get_browser_state=lambda: (self.settings, self.detected),
+        )
 
     def open_classroom(self):
         if self.classroom is not None and self.classroom.winfo_exists():
@@ -130,7 +142,7 @@ class App:
             self.diagnostic("launch", step, "error")
             messagebox.showwarning(
                 "Browser tidak dapat dibuka",
-                f"Periksa pilihan dan instalasi browser. Tidak ada fallback atau percobaan ulang otomatis.\nAlamat resmi: {URLS[step]}",
+                f"Periksa pilihan dan instalasi browser.\nAlamat: {URLS[step]}",
             )
 
     def render(self):
@@ -140,7 +152,10 @@ class App:
             return tk.Label(parent, text=text, bg=parent["bg"], fg=color,
                             font=("Segoe UI", size), justify="left", anchor="w", **kwargs)
         label(self.frame, "Hiruna | Account PoC", 23, "#f8fafc").pack(fill="x")
-        ttk.Button(self.frame, text="Dashboard kelas — Phase 1", command=self.open_classroom).pack(anchor="w", pady=(6, 2))
+        nav = ttk.Frame(self.frame)
+        nav.pack(fill="x", pady=(6, 2))
+        ttk.Button(nav, text="Dashboard kelas — Phase 1", command=self.open_classroom).pack(side="left")
+        ttk.Button(nav, text="Auto-fill Form (Playwright)", command=self.open_autofill).pack(side="left", padx=8)
         browser_panel = tk.Frame(self.frame, bg="#1f2937", padx=12, pady=9)
         browser_panel.pack(fill="x", pady=(8, 4))
         label(browser_panel, "Browser", 12, "#f8fafc").pack(fill="x")
@@ -197,7 +212,7 @@ class App:
         self.render()
 
     def reset(self):
-        if messagebox.askyesno("Reset", "Hapus semua status checkpoint lokal? Akun Roblox tidak berubah."):
+        if messagebox.askyesno("Reset", "Hapus semua status checkpoint lokal? Data akun tidak berubah."):
             try:
                 state = Workflow.new()
                 save(state, STATE)

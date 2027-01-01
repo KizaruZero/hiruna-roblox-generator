@@ -43,17 +43,17 @@ class BrowserTests(unittest.TestCase):
     @patch("browsers.subprocess.Popen")
     def test_named_browser_launch(self, popen):
         launch_browser(Settings("Chrome"), {"Chrome": str(self.exe)}, "registered")
-        popen.assert_called_once_with([str(self.exe), "https://www.roblox.com/"], shell=False)
+        popen.assert_called_once_with([str(self.exe), "http://baselab.my.id/"], shell=False)
 
     @patch("browsers.subprocess.Popen")
     def test_custom_browser_launch(self, popen):
         launch_browser(Settings("Custom", str(self.exe)), {}, "relogin")
-        popen.assert_called_once_with([str(self.exe), "https://www.roblox.com/login"], shell=False)
+        popen.assert_called_once_with([str(self.exe), "http://baselab.my.id/login"], shell=False)
 
     @patch("browsers.webbrowser.open", return_value=True)
     def test_default_browser_launch(self, opening):
         launch_browser(Settings("Windows Default"), {}, "played")
-        opening.assert_called_once_with("https://www.roblox.com/discover", new=2)
+        opening.assert_called_once_with("http://baselab.my.id/discover", new=2)
 
     @patch("browsers.webbrowser.open", return_value=False)
     def test_default_launch_failure(self, opening):

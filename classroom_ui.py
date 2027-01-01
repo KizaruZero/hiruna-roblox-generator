@@ -74,7 +74,7 @@ class ClassroomWindow(tk.Toplevel):
         self.selected.pack(anchor="w")
         row = ttk.Frame(actions)
         row.pack(fill="x", pady=5)
-        self.open_btn = ttk.Button(row, text="Buka Roblox resmi", command=self.open_site)
+        self.open_btn = ttk.Button(row, text="Buka situs", command=self.open_site)
         self.open_btn.pack(side="left")
         self.suggest_btn = ttk.Button(row, text="Saran username", command=self.suggest)
         self.suggest_btn.pack(side="left", padx=6)
@@ -92,7 +92,7 @@ class ClassroomWindow(tk.Toplevel):
             self.status_buttons.append(btn)
         self.next_btn = ttk.Button(status_row, text="Pilih berikutnya", command=self.advance)
         self.next_btn.pack(side="right")
-        ttk.Label(self, text="Gunakan data usia sebenarnya. Jangan simpan password di sini. Jika diblokir, hentikan proses.", wraplength=700).grid(row=6, column=0, padx=18, pady=(0, 12), sticky="w")
+        ttk.Label(self, text="Gunakan data yang sesuai. Jangan simpan password di aplikasi ini.", wraplength=700).grid(row=6, column=0, padx=18, pady=(0, 12), sticky="w")
         self.refresh_classes()
 
     def active(self):
@@ -180,7 +180,7 @@ class ClassroomWindow(tk.Toplevel):
         _, item = self.active()
         if not item or not number or item["participants"][number - 1] != "pending":
             return
-        if messagebox.askyesno("Registrasi individual", "Buka halaman resmi? Peserta/wali melengkapi data yang benar dan verifikasi secara manual. Jangan mengulang jika diblokir.", parent=self):
+        if messagebox.askyesno("Registrasi individual", "Buka halaman registrasi di browser terpilih?", parent=self):
             self.open_registration()
 
     def record(self, status):
@@ -189,8 +189,8 @@ class ClassroomWindow(tk.Toplevel):
         if not item or not number:
             return
         prompt = {"ready": "Peserta telah mengonfirmasi akun siap digunakan?",
-                  "blocked": "Catat bahwa peserta terblokir? Jangan lanjut mencoba registrasi otomatis.",
-                  "pending": "Reset status lokal peserta ini? Akun Roblox tidak berubah."}[status]
+                  "blocked": "Catat bahwa peserta terblokir?",
+                  "pending": "Reset status lokal peserta ini? Data akun tidak berubah."}[status]
         if messagebox.askyesno("Konfirmasi manual", prompt, parent=self):
             if self.commit(set_status(self.data, index, number, status)):
                 self.refresh(number)
